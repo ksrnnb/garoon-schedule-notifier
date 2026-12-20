@@ -1,1 +1,4 @@
 saveExact: true
+# 公開から 14 日未満の版は解決しない (分単位)。推移的依存や Renovate の
+# lock file maintenance など、Renovate の minimumReleaseAge が及ばない解決を守る
+minimumReleaseAge: 20160
