@@ -5,9 +5,9 @@ name: Renovate
 # 動き、ルールセットのバイパスで CI 必須まで免除されてしまうため)。
 
 on:
-  # 毎日 06:00 JST。PR の新規作成は renovate.json の schedule (月曜 9 時前)
-  # に絞られ、それ以外の日は自動マージ・rebase・Dashboard の操作だけを行う。
-  # GitHub の cron は遅れることがあるので、9 時まで余裕を持たせている。
+  # 毎日 06:00 JST。実行タイミングはこの cron と手動実行だけで決める
+  # (renovate.json に schedule は置かない)。自前実行では Renovate が動いた
+  # ときにしか自動マージされないため、間隔を空けすぎないよう毎日にしている。
   schedule:
     - cron: '0 21 * * *'
   workflow_dispatch:
