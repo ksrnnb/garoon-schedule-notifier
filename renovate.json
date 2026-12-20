@@ -34,6 +34,12 @@
       "description": "minor / patch は CI が通れば自動マージする (major は手動)",
       "matchUpdateTypes": ["minor", "patch"],
       "automerge": true
+    },
+    {
+      "description": "config:best-practices の security:minimumReleaseAgeNpm が npm だけ 3 日に上書きするので 14 日に戻す。lockFileMaintenance などはプリセットの除外 (null) を残し、年齢チェックは pnpm の minimumReleaseAge に任せる",
+      "matchDatasources": ["npm"],
+      "matchUpdateTypes": ["major", "minor", "patch"],
+      "minimumReleaseAge": "14 days"
     }
   ]
 }
