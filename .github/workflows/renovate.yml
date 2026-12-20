@@ -5,10 +5,12 @@ name: Renovate
 # 動き、ルールセットのバイパスで CI 必須まで免除されてしまうため)。
 
 on:
-  # 毎日 06:00 JST。実行タイミングはこの cron・手動実行・下のイベントだけで
+  # 毎日 06:23 JST。実行タイミングはこの cron・手動実行・下のイベントだけで
   # 決める (renovate.json に schedule は置かない)。
   schedule:
-    - cron: '0 21 * * *'
+    # 毎時 0 分は Actions が高負荷で schedule が遅延・破棄されやすい
+    # (実際に 0 分指定で起動しなかった) ので、分をずらしている。
+    - cron: '23 21 * * *'
   workflow_dispatch:
   # Dependency Dashboard のチェックボックスを押したら即座に実行する。
   issues:
