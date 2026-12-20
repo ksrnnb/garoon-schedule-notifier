@@ -9,7 +9,8 @@ import {
   t,
 } from './common/util';
 
-const MIN_NOTIFY_MINUTES = 1;
+// 0 = 予定の開始時刻ちょうどに通知する。
+const MIN_NOTIFY_MINUTES = 0;
 const MAX_NOTIFY_MINUTES = 60;
 const MAX_NOTIFY_TIMINGS = 10;
 

@@ -175,6 +175,15 @@ describe('pickEventsToNotify', () => {
     expect(result.map(p => p.offset)).toEqual([10]);
   });
 
+  it('fires a 0-minute offset exactly at start, not 1ms before', () => {
+    const start = new Date(NOW + 1);
+    const ev = buildEvent({ id: 'zero', start });
+    expect(pickEventsToNotify([ev], NOW, [0], [])).toEqual([]);
+    expect(pickEventsToNotify([ev], NOW + 1, [0], [])).toEqual([
+      { event: ev, offset: 0, key: keyOf('zero', start, 0) },
+    ]);
+  });
+
   it('coalesces duplicate offsets (e.g. [10, 10] only fires once)', () => {
     const start = new Date(NOW + 10 * 60_000);
     const ev = buildEvent({ id: 'dup', start });
@@ -275,6 +284,12 @@ describe('findNextPreciseDeadline', () => {
     const c = buildEvent({ id: 'c', start: new Date(NOW + 63 * 60_000) });
     const result = findNextPreciseDeadline([a, b, c], NOW, [1, 60], []);
     expect(result).toBe(NOW + 1 * 60_000);
+  });
+
+  it('schedules a 0-minute offset at the event start itself', () => {
+    const start = new Date(NOW + 2 * 60_000);
+    const ev = buildEvent({ id: 'zero', start });
+    expect(findNextPreciseDeadline([ev], NOW, [0], [])).toBe(start.getTime());
   });
 
   it('considers all offsets for the same event and picks the earliest deadline', () => {
