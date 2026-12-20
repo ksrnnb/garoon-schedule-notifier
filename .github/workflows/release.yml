@@ -5,6 +5,10 @@ name: Release
 # version は手元で `pnpm bump <major|minor|patch>` で上げ、PR でマージする。
 # 公開は審査通過後に自動で行われる。
 #
+# 途中で失敗したときは「失敗したジョブを再実行」するか、Actions の画面から
+# 手動実行 (workflow_dispatch) する。どちらも、タグが既にある version は
+# 提出しないので何度実行しても二重には出ない。
+#
 # ストアへの認証は Workload Identity Federation で、長期の鍵を GitHub に
 # 置かない。GitHub の OIDC トークンを GCP のサービスアカウントの短命な
 # アクセストークンに交換する。
@@ -15,6 +19,7 @@ on:
     paths:
       - package.json
       - public/manifest.json
+  workflow_dispatch:
 
 concurrency:
   group: release
@@ -26,6 +31,8 @@ jobs:
   # version を読み、まだタグが無ければリリースする。依存の更新などで
   # package.json だけが変わった場合は、タグが既にあるので何もしない。
   check:
+    # 手動実行は main からだけ受け付ける (publish の environment も main のみ)。
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
@@ -65,6 +72,8 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
+    outputs:
+      artifact: ${{ steps.artifact.outputs.name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -87,9 +96,17 @@ jobs:
 
       - run: pnpm build
 
+      # artifact の名前に再実行の回数を入れる。upload-artifact は
+      # FinalizeArtifact に失敗すると、消せない未完成の artifact が名前を
+      # 押さえたまま残り、同じ名前での再アップロードが 409 になるため
+      # (actions/upload-artifact#838, #839)。
+      - name: artifact の名前を決める
+        id: artifact
+        run: echo "name=extension-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: extension
+          name: ${{ steps.artifact.outputs.name }}
           path: archive.zip
           if-no-files-found: error
           retention-days: 7
@@ -109,9 +126,11 @@ jobs:
       ITEM_NAME: publishers/${{ vars.CWS_PUBLISHER_ID }}/items/${{ vars.CWS_ITEM_ID }}
       API: https://chromewebstore.googleapis.com
     steps:
+      # 名前は build の出力から受け取る。publish だけを再実行したときは
+      # run_attempt が build のときと変わるので、ここで組み立て直さない。
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: extension
+          name: ${{ needs.build.outputs.artifact }}
 
       - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
         id: auth
