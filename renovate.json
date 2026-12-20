@@ -9,7 +9,23 @@
   "vulnerabilityAlerts": {
     "enabled": false
   },
+  "customManagers": [
+    {
+      "description": "Renovate ワークフローで固定している Renovate 本体のバージョンを更新する",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/renovate\\.yml$/"],
+      "matchStrings": ["renovate-version: (?<currentValue>\\S+)"],
+      "depNameTemplate": "renovate",
+      "datasourceTemplate": "npm"
+    }
+  ],
   "packageRules": [
+    {
+      "description": "renovate-version は github-actions マネージャーも docker イメージとして検出する。公開日時が確実に取れる npm 側 (customManagers) だけで更新し、二重の PR を防ぐ",
+      "matchManagers": ["github-actions"],
+      "matchDepNames": ["ghcr.io/renovatebot/renovate"],
+      "enabled": false
+    },
     {
       "description": "devDependencies の minor / patch は 1 つの PR にまとめる",
       "matchDepTypes": ["devDependencies"],
