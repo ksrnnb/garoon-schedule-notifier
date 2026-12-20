@@ -1,0 +1,55 @@
+name: Renovate
+
+# Renovate を Mend のホスティングではなく、このリポジトリの Actions 上で動かす。
+# トークンは専用の GitHub App から毎回発行する (PAT だと自分 = Admin として
+# 動き、ルールセットのバイパスで CI 必須まで免除されてしまうため)。
+
+on:
+  # 毎日 06:00 JST。PR の新規作成は renovate.json の schedule (月曜 9 時前)
+  # に絞られ、それ以外の日は自動マージ・rebase・Dashboard の操作だけを行う。
+  # GitHub の cron は遅れることがあるので、9 時まで余裕を持たせている。
+  schedule:
+    - cron: '0 21 * * *'
+  workflow_dispatch:
+  # Dependency Dashboard のチェックボックスを押したら即座に実行する。
+  issues:
+    types: [edited]
+
+concurrency:
+  group: renovate
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  renovate:
+    # Dashboard 以外の Issue の編集と、Renovate 自身による Dashboard の更新
+    # (= Bot による編集) では動かさない。後者を除外しないと無限ループになる。
+    if: >-
+      github.event_name != 'issues' ||
+      (github.event.issue.title == 'Dependency Dashboard' &&
+       github.event.sender.type == 'User')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app-token
+        with:
+          client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+
+      - uses: renovatebot/github-action@6ade2f452bcca36cb9f578a9ca21cb1f16894fa5 # v48.0.1
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          # 既定値は '45' (= 45.x の最新) で、公開 14 日未満の版が使われうる。
+          # 固定しておき、renovate.json の customManagers で Renovate 自身に
+          # 14 日ルール付きで更新させる。
+          renovate-version: 45.15.6
+        env:
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
+          # renovate.json はコミット済みなので onboarding PR は不要。
+          RENOVATE_ONBOARDING: 'false'
+          RENOVATE_REQUIRE_CONFIG: required
+          # コミットを API 経由で作り、App の署名付きコミットにする。
+          RENOVATE_PLATFORM_COMMIT: enabled
+          LOG_LEVEL: info
