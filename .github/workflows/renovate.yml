@@ -5,15 +5,23 @@ name: Renovate
 # 動き、ルールセットのバイパスで CI 必須まで免除されてしまうため)。
 
 on:
-  # 毎日 06:00 JST。実行タイミングはこの cron と手動実行だけで決める
-  # (renovate.json に schedule は置かない)。自前実行では Renovate が動いた
-  # ときにしか自動マージされないため、間隔を空けすぎないよう毎日にしている。
+  # 毎日 06:00 JST。実行タイミングはこの cron・手動実行・下のイベントだけで
+  # 決める (renovate.json に schedule は置かない)。
   schedule:
     - cron: '0 21 * * *'
   workflow_dispatch:
   # Dependency Dashboard のチェックボックスを押したら即座に実行する。
   issues:
     types: [edited]
+  # Renovate の PR で CI が通ったら即座に実行し、自動マージまで進める。
+  # 自前実行では Renovate が動いたときにしかマージされず、main は最新への
+  # 追従 (strict) が必須なので、1 件マージするたびに残りの PR は rebase →
+  # CI → 次の実行待ちになる。cron だけだと 1 日 1 件しか進まない。
+  # Renovate が何も push しなければ CI も走らないので、ループは自然に止まる。
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: ['renovate/**']
 
 concurrency:
   group: renovate
@@ -25,10 +33,18 @@ jobs:
   renovate:
     # Dashboard 以外の Issue の編集と、Renovate 自身による Dashboard の更新
     # (= Bot による編集) では動かさない。後者を除外しないと無限ループになる。
+    # workflow_run は CI が成功したときだけ動かす。branches フィルタは
+    # head ブランチ名しか見ず、fork の PR でも名前が一致すれば発火するため、
+    # このリポジトリ自身のブランチに限る。
     if: >-
-      github.event_name != 'issues' ||
-      (github.event.issue.title == 'Dependency Dashboard' &&
-       github.event.sender.type == 'User')
+      (github.event_name != 'issues' &&
+       github.event_name != 'workflow_run') ||
+      (github.event_name == 'issues' &&
+       github.event.issue.title == 'Dependency Dashboard' &&
+       github.event.sender.type == 'User') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
