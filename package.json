@@ -10,6 +10,7 @@
     "start": "webpack --watch",
     "build": "NODE_ENV=production webpack && sh scripts/zip.sh",
     "build:dev": "webpack",
+    "bump": "node scripts/bump.mjs",
     "icons": "ts-node scripts/generate-icons.ts",
     "lint": "eslint src",
     "lint:fix": "eslint src --fix",
