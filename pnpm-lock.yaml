@@ -9,79 +9,79 @@ importers:
   .:
     devDependencies:
       '@types/chrome':
-        specifier: ^0.0.278
+        specifier: 0.0.278
         version: 0.0.278
       '@types/node':
-        specifier: ^25.6.0
+        specifier: 25.6.0
         version: 25.6.0
       '@types/webpack':
-        specifier: ^5.28.5
+        specifier: 5.28.5
         version: 5.28.5(webpack-cli@5.1.4)
       '@typescript-eslint/eslint-plugin':
-        specifier: ^8.9.0
+        specifier: 8.59.0
         version: 8.59.0(@typescript-eslint/parser@8.59.0(eslint@9.39.4)(typescript@5.9.3))(eslint@9.39.4)(typescript@5.9.3)
       '@typescript-eslint/parser':
-        specifier: ^8.9.0
+        specifier: 8.59.0
         version: 8.59.0(eslint@9.39.4)(typescript@5.9.3)
       copy-webpack-plugin:
-        specifier: ^12.0.2
+        specifier: 12.0.2
         version: 12.0.2(webpack@5.106.2)
       css-loader:
-        specifier: ^7.1.2
+        specifier: 7.1.4
         version: 7.1.4(webpack@5.106.2)
       eslint:
-        specifier: ^9.12.0
+        specifier: 9.39.4
         version: 9.39.4
       eslint-config-prettier:
-        specifier: ^9.1.0
+        specifier: 9.1.2
         version: 9.1.2(eslint@9.39.4)
       eslint-plugin-prettier:
-        specifier: ^5.2.1
+        specifier: 5.5.5
         version: 5.5.5(@types/eslint@9.6.1)(eslint-config-prettier@9.1.2(eslint@9.39.4))(eslint@9.39.4)(prettier@3.8.3)
       eslint-webpack-plugin:
-        specifier: ^6.0.0
+        specifier: 6.0.0
         version: 6.0.0(eslint@9.39.4)(webpack@5.106.2)
       jsdom:
-        specifier: ^29.0.2
+        specifier: 29.0.2
         version: 29.0.2
       mini-css-extract-plugin:
-        specifier: ^2.9.1
+        specifier: 2.10.2
         version: 2.10.2(webpack@5.106.2)
       prettier:
-        specifier: ^3.3.3
+        specifier: 3.8.3
         version: 3.8.3
       sass:
-        specifier: ^1.79.5
+        specifier: 1.99.0
         version: 1.99.0
       sass-loader:
-        specifier: ^16.0.2
+        specifier: 16.0.7
         version: 16.0.7(sass@1.99.0)(webpack@5.106.2)
       sharp:
-        specifier: ^0.34.5
+        specifier: 0.34.5
         version: 0.34.5
       style-loader:
-        specifier: ^4.0.0
+        specifier: 4.0.0
         version: 4.0.0(webpack@5.106.2)
       ts-loader:
-        specifier: ^9.5.1
+        specifier: 9.5.7
         version: 9.5.7(typescript@5.9.3)(webpack@5.106.2)
       ts-node:
-        specifier: ^10.9.2
+        specifier: 10.9.2
         version: 10.9.2(@types/node@25.6.0)(typescript@5.9.3)
       typescript:
-        specifier: ^5.6.3
+        specifier: 5.9.3
         version: 5.9.3
       vitest:
-        specifier: ^4.1.5
+        specifier: 4.1.5
         version: 4.1.5(@types/node@25.6.0)(@vitest/coverage-v8@4.1.5)(jsdom@29.0.2)(vite@8.0.10(@types/node@25.6.0)(sass@1.99.0)(terser@5.46.2))
       webextension-polyfill-ts:
-        specifier: ^0.26.0
+        specifier: 0.26.0
         version: 0.26.0
       webpack:
-        specifier: ^5.95.0
+        specifier: 5.106.2
         version: 5.106.2(webpack-cli@5.1.4)
       webpack-cli:
-        specifier: ^5.1.4
+        specifier: 5.1.4
         version: 5.1.4(webpack@5.106.2)
 
 packages:
