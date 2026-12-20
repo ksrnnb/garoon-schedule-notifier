@@ -390,6 +390,27 @@ describe('tick()', () => {
     const args = notifyMock.mock.calls[0];
     expect(args[2]).toBe(`grn:event:detid:${start.getTime()}:10`);
   });
+
+  it('notifies a 0-minute offset at start time', async () => {
+    const ctx = installChrome();
+    const now = Date.now();
+    const start = new Date(now);
+    const ev = buildEvent({ id: 'zero', start });
+    seedStore(ctx.state, {
+      events: [ev],
+      notifyMinutesBeforeList: [0],
+      notifiedKeys: [],
+      refreshInMinutes: 1000,
+      lastUpdate: now,
+      lastAlarmPingedAt: now - 30_000,
+    });
+    const bg = await loadBackground();
+    await bg.tick();
+    expect(notifyMock).toHaveBeenCalledTimes(1);
+    const [options, , id] = notifyMock.mock.calls[0];
+    expect(options.title.startsWith('notify_title_prefix')).toBe(true);
+    expect(id).toBe(`grn:event:zero:${start.getTime()}:0`);
+  });
 });
 
 describe('schedulePreciseAlarm', () => {
