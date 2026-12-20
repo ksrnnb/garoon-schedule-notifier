@@ -40,7 +40,6 @@
     "ts-node": "10.9.2",
     "typescript": "5.9.3",
     "vitest": "4.1.12",
-    "webextension-polyfill-ts": "0.26.0",
     "webpack": "5.113.0",
     "webpack-cli": "5.1.4"
   }
