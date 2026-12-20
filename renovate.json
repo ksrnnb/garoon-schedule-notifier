@@ -32,8 +32,14 @@
       "groupName": "devDependencies (non-major)"
     },
     {
-      "description": "minor / patch は CI が通れば自動マージする (major は手動)",
+      "description": "minor / patch は CI が通れば自動マージする",
       "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true
+    },
+    {
+      "description": "devDependencies は出荷物に直接入らず、壊れれば CI (typecheck / test / build) で止まるので major も自動マージする。GitHub Actions や CI の Node.js の major は手動のまま",
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["major"],
       "automerge": true
     },
     {
