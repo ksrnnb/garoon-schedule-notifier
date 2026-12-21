@@ -30,6 +30,18 @@ pnpm start       # webpack --watch（ファイル変更を監視）
 pnpm icons       # src/icon/bell.svg から sharp で PNG アイコンを再生成
 ```
 
+## リリース
+
+Chrome Web Store への提出は GitHub Actions（`.github/workflows/release.yml`）で自動化しています。
+
+1. `pnpm bump <major|minor|patch>` で `package.json` と `manifest.json` の version を上げ、PR を作る（Claude Code では「リリースしたい」と頼むか `/bump-version` を実行すると、前回のリリースからの変更を見て上げる桁を提案し、PR の作成まで行います）
+2. PR を main にマージすると、その version のタグがまだ無ければ、ビルド → Chrome Web Store へのアップロードと審査への提出 → タグの作成までが自動で行われる
+3. 審査を通過すると自動で公開される
+
+タグは手で作りません。タグは「その version を提出した」記録で、Release ワークフローだけが作ります。
+
+途中で失敗したときは、Actions で失敗したジョブを再実行するか、Release ワークフローを main で手動実行してください。タグが既にある version は提出しないので、何度実行しても二重には提出されません。
+
 ## 謝辞
 
 本プロジェクトは Shinya Kamiaka 氏による [kamiaka/garoon-chrome-extension](https://github.com/kamiaka/garoon-chrome-extension)（MIT License）を出発点としており、そこから大幅に改変したものです。詳細は [LICENSE](./LICENSE) を参照してください。
