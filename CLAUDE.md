@@ -29,7 +29,7 @@ ESLint runs as part of every webpack build via `eslint-webpack-plugin` (`configT
 
 ### Release
 
-Releases are driven by the version in `package.json` / `public/manifest.json` (kept in sync by `pnpm bump <major|minor|patch>`, see `scripts/bump.mjs`; the `bump-version` skill wraps the whole PR flow). Merging a version bump into `main` triggers `.github/workflows/release.yml`: if no tag for that version exists, it builds, uploads to the Chrome Web Store (API v2, auth via GCP Workload Identity Federation in the `chrome-web-store` environment), submits for review, then creates the tag. Don't create tags by hand — a tag is the record that the version was submitted.
+Releases are driven by the version in `package.json` / `public/manifest.json` (kept in sync by `pnpm bump <major|minor|patch>`, see `scripts/bump.mjs`; the `bump-version` skill wraps the whole PR flow). Merging a version bump into `main` triggers `.github/workflows/release.yml`: if no tag for that version exists, it builds, uploads to the Chrome Web Store (API v2, auth via GCP Workload Identity Federation in the `chrome-web-store` environment), submits for review, then creates the tag and a GitHub Release (auto-generated notes, `archive.zip` attached). Don't create tags or releases by hand — a tag is the record that the version was submitted.
 
 To load the extension locally: `pnpm build:dev`, then in `chrome://extensions` (developer mode) load `dist/` as an unpacked extension. Reload from that page after each rebuild.
 
