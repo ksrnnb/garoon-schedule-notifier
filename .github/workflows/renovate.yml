@@ -62,7 +62,7 @@ jobs:
           # 既定値は '45' (= 45.x の最新) で、公開 14 日未満の版が使われうる。
           # 固定しておき、renovate.json の customManagers で Renovate 自身に
           # 14 日ルール付きで更新させる。
-          renovate-version: 45.20.3
+          renovate-version: 45.23.2
         env:
           RENOVATE_REPOSITORIES: ${{ github.repository }}
           # renovate.json はコミット済みなので onboarding PR は不要。
