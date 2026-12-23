@@ -1,7 +1,8 @@
 name: Release
 
 # main の version (package.json / manifest.json) が上がったら、ビルドして
-# Chrome Web Store にアップロードし、審査に提出してからタグを打つ。
+# Chrome Web Store にアップロードし、審査に提出してからタグと GitHub Release
+# を作る。Release には提出した archive.zip を添付する。
 # version は手元で `pnpm bump <major|minor|patch>` で上げ、PR でマージする。
 # 公開は審査通過後に自動で行われる。
 #
@@ -39,6 +40,7 @@ jobs:
       contents: read
     outputs:
       version: ${{ steps.version.outputs.version }}
+      previous: ${{ steps.version.outputs.previous }}
       release: ${{ steps.version.outputs.release }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -63,6 +65,11 @@ jobs:
             echo "release=true" >> "$GITHUB_OUTPUT"
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+
+          # リリースノートの起点にする、直前のリリースのタグ。
+          previous=$(gh api "repos/$GITHUB_REPOSITORY/tags" --paginate --jq '.[].name' \
+            | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1)
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
 
   # 依存パッケージ (= 第三者のコード) を実行するジョブ。ストアの権限は渡さない。
   build:
@@ -123,6 +130,7 @@ jobs:
       contents: write
     env:
       VERSION: ${{ needs.check.outputs.version }}
+      PREVIOUS: ${{ needs.check.outputs.previous }}
       ITEM_NAME: publishers/${{ vars.CWS_PUBLISHER_ID }}/items/${{ vars.CWS_ITEM_ID }}
       API: https://chromewebstore.googleapis.com
     steps:
@@ -191,9 +199,15 @@ jobs:
           esac
           echo "### Chrome Web Store: $VERSION → $state" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: タグを打つ
+      # Release を作るとタグも同時に作られる。リリースノートは前回のタグからの
+      # PR を GitHub が自動生成する。
+      - name: タグと GitHub Release を作る
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api "repos/$GITHUB_REPOSITORY/git/refs" \
-            -f ref="refs/tags/$VERSION" -f sha="$GITHUB_SHA" --jq .ref
+          gh release create "$VERSION" archive.zip \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "$VERSION" \
+            --generate-notes \
+            ${PREVIOUS:+--notes-start-tag "$PREVIOUS"}
