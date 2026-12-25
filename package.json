@@ -5,7 +5,7 @@
   "author": "Kyota Okabe",
   "license": "MIT",
   "private": true,
-  "packageManager": "pnpm@10.34.9",
+  "packageManager": "pnpm@10.34.10",
   "scripts": {
     "start": "webpack --watch",
     "build": "NODE_ENV=production webpack && sh scripts/zip.sh",
